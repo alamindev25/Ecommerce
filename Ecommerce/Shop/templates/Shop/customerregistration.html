@@ -1,38 +1,42 @@
 {% extends 'Shop/base.html' %}
 {% load static %}
-{% block title %}Customer Registration{% endblock title %}
-{% block main-content %}
-<div class="container">
-    <div class="row my-3">
-        <div class="col-sm-6 offset-sm-3">
-            <h3>Customer Registration</h3>
-            <hr>
+{% block title %}Create Account{% endblock title %}
 
-            <form action="" method="post" novalidate class="shadow p-5">
-                {% if messages %}
-                {%for message in messages %}
-                <p {% if message.tags %} class='alert alert-{{message.tags }} mb-5'{% endif %}> {{message}}</p>
-                {% endfor %}
-                {% endif %}
-                
-                
-                {% csrf_token %}
-                {%for fm in form %}
-                <div class="from-group mb-3 ">
-                 {{fm.label_tag}} {{fm}} <small class="tex-danger">{{fm.errors|striptags}} </small>
-                </div>
-                 {%endfor%}
-                <br>
-                    <input type="submit" value="submit"class="btn btn-primary">
-                <br>
-                <div class="text-center text-primary fw-bold"><small>Existing User ? <a href="{% url 'login' %}"
-                            class="text-danger">Login Now</a> </small></div>
-                {% if form.non_field_errors %}
-                {% for error in form.non_field_errors %}
-                <p class="alert alert-danger my-3">{{error}}</p>
-                {% endfor %}
-                {% endif %}
-            </form>
+{% block main-content %}
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-md-7 col-lg-5">
+            <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5">
+                <h3 class="fw-bold text-center mb-1">Create Your Account</h3>
+                <p class="text-muted small text-center mb-4">Join Ponnoala Fashion for exclusive deals &amp; fast checkout</p>
+
+                <form action="" method="post" novalidate>
+                    {% csrf_token %}
+                    {% for fm in form %}
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold" for="{{ fm.id_for_label }}">{{ fm.label }}</label>
+                        {{ fm }}
+                        {% if fm.errors %}
+                        <small class="text-danger">{{ fm.errors|striptags }}</small>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+
+                    {% if form.non_field_errors %}
+                    {% for error in form.non_field_errors %}
+                    <div class="alert alert-danger py-2 small">{{ error }}</div>
+                    {% endfor %}
+                    {% endif %}
+
+                    <div class="d-grid mb-3">
+                        <button type="submit" class="btn btn-success btn-lg rounded-pill fw-semibold">Sign Up</button>
+                    </div>
+
+                    <div class="text-center small text-muted">
+                        Already have an account? <a href="{% url 'login' %}" class="text-success fw-semibold text-decoration-none">Login Now</a>
+                    </div>
+                </form>
+            </div>
         </div>
     </div>
 </div>

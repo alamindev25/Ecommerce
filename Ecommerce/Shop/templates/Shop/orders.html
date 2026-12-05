@@ -1,0 +1,82 @@
+{% extends 'Shop/base.html' %}
+{% load static %}
+{% block title %}My Orders{% endblock title %}
+
+{% block main-content %}
+<div class="container my-5">
+    <div class="row g-4">
+        <!-- Account Sidebar -->
+        <div class="col-lg-3">
+            <div class="card border-0 shadow-sm rounded-4 p-3">
+                <h6 class="fw-bold mb-3 px-2">Hello, {{ request.user.username|capfirst }}</h6>
+                <div class="list-group list-group-flush">
+                    <a href="{% url 'profile' %}" class="list-group-item list-group-item-action rounded">Add Address</a>
+                    <a href="{% url 'address' %}" class="list-group-item list-group-item-action rounded">Saved Addresses</a>
+                    <a href="{% url 'orders' %}" class="list-group-item list-group-item-action active bg-success border-success rounded">My Orders</a>
+                    <a href="{% url 'wishlist' %}" class="list-group-item list-group-item-action rounded">Wishlist</a>
+                    <a href="{% url 'passwordchange' %}" class="list-group-item list-group-item-action rounded">Change Password</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Orders List -->
+        <div class="col-lg-9">
+            <h3 class="fw-bold mb-4">My Orders</h3>
+            {% for op in orders %}
+            <div class="card border-0 shadow-sm rounded-4 mb-3">
+                <div class="card-body p-4">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center border-bottom pb-2 mb-3 gap-2">
+                        <div>
+                            <span class="fw-bold text-success">{{ op.order_number|default:op.id }}</span>
+                            <small class="text-muted ms-2">{{ op.ordered_date|date:"M d, Y h:i A" }}</small>
+                        </div>
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="badge bg-light text-dark border">{{ op.get_payment_method_display }} ({{ op.payment_status }})</span>
+                            <span class="badge {% if op.status == 'Delivered' %}bg-success{% elif op.status == 'Cancel' %}bg-danger{% else %}bg-warning text-dark{% endif %}">
+                                {{ op.status }}
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="row align-items-center g-3">
+                        <div class="col-3 col-sm-2">
+                            <img src="{{ op.product.product_image.url }}" alt="{{ op.product.title }}" class="img-fluid rounded-3 border" style="height: 85px; width: 85px; object-fit: cover;">
+                        </div>
+                        <div class="col-9 col-sm-5">
+                            <a href="{% url 'product-detail' op.product.id %}" class="fw-bold text-dark text-decoration-none">{{ op.product.title }}</a>
+                            <div class="small text-muted">Qty: {{ op.quantity }} &bull; Total: <strong>Tk. {{ op.total_cost|floatformat:2 }}</strong></div>
+                            <div class="small text-muted">Ship to: {{ op.customer.name }}, {{ op.customer.district }}</div>
+                        </div>
+                        <div class="col-sm-5">
+                            {% if op.status != 'Cancel' %}
+                            <div class="d-flex flex-wrap gap-1 mb-2">
+                                <span class="order-step-pill completed">Pending</span>
+                                <span class="order-step-pill {% if op.status in 'Accepted,Packed,On the Way,Delivered' %}completed{% endif %}">Accepted</span>
+                                <span class="order-step-pill {% if op.status in 'Packed,On the Way,Delivered' %}completed{% endif %}">Packed</span>
+                                <span class="order-step-pill {% if op.status in 'On the Way,Delivered' %}completed{% endif %}">On Way</span>
+                                <span class="order-step-pill {% if op.status == 'Delivered' %}completed{% endif %}">Delivered</span>
+                            </div>
+                            {% endif %}
+
+                            {% if op.status == 'Pending' or op.status == 'Accepted' %}
+                            <form action="{% url 'cancel-order' op.id %}" method="post" class="text-sm-end">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill">Cancel Order</button>
+                            </form>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="card border-0 shadow-sm rounded-4 p-5 text-center">
+                <i class="fas fa-box-open fs-1 text-muted mb-3"></i>
+                <h5>No orders placed yet</h5>
+                <p class="text-muted small">Once you place an order, you can track its delivery progress here.</p>
+                <div><a href="{% url 'shop' %}" class="btn btn-success rounded-pill px-4">Shop Now</a></div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock main-content %}

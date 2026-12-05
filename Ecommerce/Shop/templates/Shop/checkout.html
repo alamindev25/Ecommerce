@@ -1,0 +1,176 @@
+{% extends 'Shop/base.html' %}
+{% load static %}
+{% block title %}Checkout{% endblock title %}
+
+{% block main-content %}
+<div class="container my-5">
+    <h2 class="fw-bold mb-4"><i class="fas fa-lock text-success me-2"></i>Secure Checkout</h2>
+
+    <div class="row g-4">
+        <!-- Delivery Address & Payment -->
+        <div class="col-lg-7">
+            <form action="{% url 'checkout' %}" method="post" id="checkoutForm">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="place_order">
+
+                <!-- Address Selection -->
+                <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="fw-bold mb-0">1. Select Delivery Address</h5>
+                        <button class="btn btn-sm btn-outline-success rounded-pill" type="button" data-bs-toggle="collapse" data-bs-target="#newAddressForm">
+                            <i class="fas fa-plus me-1"></i>New Address
+                        </button>
+                    </div>
+
+                    {% if addresses %}
+                    <div class="row g-3">
+                        {% for ad in addresses %}
+                        <div class="col-md-6">
+                            <label class="card h-100 p-3 border {% if ad.is_default or forloop.first %}border-success bg-success-subtle bg-opacity-10{% endif %}" style="cursor: pointer;">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="custid" value="{{ ad.id }}"
+                                        {% if ad.is_default or forloop.first %}checked{% endif %} required>
+                                    <span class="fw-bold">{{ ad.name }}</span>
+                                    {% if ad.is_default %}<span class="badge bg-success ms-1">Default</span>{% endif %}
+                                </div>
+                                <div class="small text-muted mt-2 ps-4">
+                                    {% if ad.phone %}<div><i class="fas fa-phone me-1"></i>{{ ad.phone }}</div>{% endif %}
+                                    <div>{{ ad.villorroad }}</div>
+                                    <div>{{ ad.thana }}, {{ ad.district }}</div>
+                                    <div>{{ ad.division }} - {{ ad.zipcode }}</div>
+                                </div>
+                            </label>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="alert alert-warning mb-0">
+                        You have no saved delivery addresses yet. Please add one using the form below.
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- Payment Method -->
+                <div class="card border-0 shadow-sm rounded-4 p-4">
+                    <h5 class="fw-bold mb-3">2. Payment Method</h5>
+                    <div class="row g-2 mb-3">
+                        <div class="col-6 col-sm-3">
+                            <label class="card p-2 text-center border h-100" style="cursor: pointer;">
+                                <input type="radio" name="payment_method" value="COD" class="form-check-input mx-auto mb-1" checked onchange="toggleTxField(this.value)">
+                                <span class="small fw-semibold">Cash on Delivery</span>
+                            </label>
+                        </div>
+                        <div class="col-6 col-sm-3">
+                            <label class="card p-2 text-center border h-100" style="cursor: pointer;">
+                                <input type="radio" name="payment_method" value="Bkash" class="form-check-input mx-auto mb-1" onchange="toggleTxField(this.value)">
+                                <span class="small fw-semibold">bKash</span>
+                            </label>
+                        </div>
+                        <div class="col-6 col-sm-3">
+                            <label class="card p-2 text-center border h-100" style="cursor: pointer;">
+                                <input type="radio" name="payment_method" value="Nagad" class="form-check-input mx-auto mb-1" onchange="toggleTxField(this.value)">
+                                <span class="small fw-semibold">Nagad</span>
+                            </label>
+                        </div>
+                        <div class="col-6 col-sm-3">
+                            <label class="card p-2 text-center border h-100" style="cursor: pointer;">
+                                <input type="radio" name="payment_method" value="Card" class="form-check-input mx-auto mb-1" onchange="toggleTxField(this.value)">
+                                <span class="small fw-semibold">Card</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div id="txIdWrapper" class="mb-3 d-none">
+                        <label for="txInput" class="form-label small fw-semibold">Transaction ID</label>
+                        <input id="txInput" type="text" name="transaction_id" class="form-control" placeholder="Enter your bKash / Nagad / Card TxID">
+                    </div>
+
+                    <button type="submit" class="btn btn-success btn-lg w-100 rounded-pill fw-bold" {% if not addresses %}disabled{% endif %}>
+                        Confirm &amp; Place Order (Tk. {{ totalamount|floatformat:2 }})
+                    </button>
+                </div>
+            </form>
+
+            <!-- Collapsible Quick Add Address Form -->
+            <div class="collapse {% if not addresses %}show{% endif %} mt-4" id="newAddressForm">
+                <div class="card border-0 shadow-sm rounded-4 p-4">
+                    <h5 class="fw-bold mb-3">Add New Delivery Address</h5>
+                    <form action="{% url 'checkout' %}" method="post">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="add_address">
+                        <div class="row g-3">
+                            {% for fm in address_form %}
+                            <div class="{% if fm.name == 'is_default' %}col-12 form-check ms-2{% else %}col-md-6{% endif %}">
+                                {% if fm.name == 'is_default' %}
+                                    {{ fm }} <label class="form-check-label small">{{ fm.label }}</label>
+                                {% else %}
+                                    <label class="form-label small fw-semibold">{{ fm.label }}</label>
+                                    {{ fm }}
+                                {% endif %}
+                            </div>
+                            {% endfor %}
+                        </div>
+                        <button type="submit" class="btn btn-outline-success rounded-pill px-4 mt-3 fw-semibold">Save Address</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Order Summary -->
+        <div class="col-lg-5">
+            <div class="card border-0 shadow-sm rounded-4 p-4">
+                <h5 class="fw-bold mb-3">Order Items ({{ total_items }})</h5>
+                <div class="d-grid gap-3 mb-3">
+                    {% for item in cart_items %}
+                    <div class="d-flex align-items-center justify-content-between border-bottom pb-2">
+                        <div class="d-flex align-items-center gap-3">
+                            <img src="{{ item.product.product_image.url }}" alt="{{ item.product.title }}" class="rounded" style="width: 52px; height: 52px; object-fit: cover;">
+                            <div>
+                                <div class="fw-semibold small">{{ item.product.title }}</div>
+                                <small class="text-muted">Qty: {{ item.quantity }} &times; Tk. {{ item.product.discounted_price|floatformat:0 }}</small>
+                            </div>
+                        </div>
+                        <span class="fw-bold small">Tk. {{ item.total_cost|floatformat:2 }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item d-flex justify-content-between px-0">
+                        <span class="text-muted">Subtotal</span>
+                        <span>Tk. {{ amount|floatformat:2 }}</span>
+                    </li>
+                    {% if discount_amount > 0 %}
+                    <li class="list-group-item d-flex justify-content-between px-0 text-success">
+                        <span>Coupon Discount</span>
+                        <span>- Tk. {{ discount_amount|floatformat:2 }}</span>
+                    </li>
+                    {% endif %}
+                    <li class="list-group-item d-flex justify-content-between px-0">
+                        <span class="text-muted">Delivery Charge</span>
+                        <span>{% if shipping == 0 %}FREE{% else %}Tk. {{ shipping|floatformat:2 }}{% endif %}</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between px-0 border-top pt-3">
+                        <strong class="fs-5">Payable Total</strong>
+                        <strong class="fs-5 text-success">Tk. {{ totalamount|floatformat:2 }}</strong>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function toggleTxField(method) {
+    const wrap = document.getElementById("txIdWrapper");
+    const input = document.getElementById("txInput");
+    if (method === "COD") {
+        wrap.classList.add("d-none");
+        input.required = false;
+    } else {
+        wrap.classList.remove("d-none");
+        input.required = true;
+    }
+}
+</script>
+{% endblock main-content %}

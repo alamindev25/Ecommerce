@@ -1,80 +1,159 @@
-$("#slider1, #slider2, #slider3").owlCarousel({
-  loop: true,
-  margin: 20,
-  responsiveClass: true,
-  responsive: {
-    0: {
-      items: 1,
-      nav: false,
-      autoplay: true,
-    },
-    600: {
-      items: 3,
-      nav: true,
-      autoplay: true,
-    },
-    1000: {
-      items: 5,
-      nav: true,
-      loop: true,
-      autoplay: true,
-    },
-  },
+function getCookie(name) {
+  let cookieValue = null;
+  if (document.cookie && document.cookie !== "") {
+    const cookies = document.cookie.split(";");
+    for (let i = 0; i < cookies.length; i++) {
+      const cookie = cookies[i].trim();
+      if (cookie.substring(0, name.length + 1) === name + "=") {
+        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+        break;
+      }
+    }
+  }
+  return cookieValue;
+}
+
+const csrftoken = getCookie("csrftoken");
+
+// Initialize all category product carousels
+$(document).ready(function () {
+  $("#slider1, #slider2, #slider3, #slider4, #slider5").each(function () {
+    const itemCount = $(this).children().length;
+    $(this).owlCarousel({
+      loop: itemCount > 4,
+      margin: 16,
+      nav: itemCount > 1,
+      dots: false,
+      autoplay: itemCount > 4,
+      autoplayTimeout: 4500,
+      autoplayHoverPause: true,
+      responsiveClass: true,
+      responsive: {
+        0: { items: 1 },
+        576: { items: 2 },
+        768: { items: 3 },
+        1024: { items: 4 },
+      },
+    });
+  });
 });
 
-//cart plus
-$(".plus-cart").click(function () {
-  var id = $(this).attr("pid").toString();
-  var eml = this.parentNode.children[2];
-  // console.log(id);
+function updateCartSummaryDOM(data) {
+  const formatTk = (v) => `Tk. ${Number(v).toFixed(2)}`;
+  if ($("#amount").length) $("#amount").text(formatTk(data.amount));
+  if ($("#discount-amount").length) $("#discount-amount").text(`- ${formatTk(data.discount_amount || 0)}`);
+  if ($("#shipping-amount").length) {
+    $("#shipping-amount").text(Number(data.shipping) === 0 ? "FREE" : formatTk(data.shipping));
+  }
+  if ($("#totalamount").length) $("#totalamount").text(formatTk(data.totalamount));
+  if ($("#nav-cart-count").length && data.total_items !== undefined) {
+    $("#nav-cart-count").text(data.total_items);
+  }
+}
+
+// Cart increment (POST with CSRF)
+$(document).on("click", ".plus-cart", function () {
+  const btn = $(this);
+  const id = btn.attr("pid");
+  const qtyEl = btn.closest(".cart-qty-control").find(".cart-qty-value");
+  const itemTotalEl = btn.closest(".cart-item-row").find(".item-line-total");
+
   $.ajax({
-    type: "GET",
-    url: "/pluscart",
-    data: {
-      prod_id: id,
-    },
+    type: "POST",
+    url: "/pluscart/",
+    headers: { "X-CSRFToken": csrftoken },
+    data: { prod_id: id },
     success: function (data) {
-      eml.innerText = data.quantity;
-      document.getElementById("amount").innerText = data.amount;
-      document.getElementById("totalamount").innerText = data.totalamount;
+      qtyEl.text(data.quantity);
+      itemTotalEl.text(`Tk. ${Number(data.item_total).toFixed(2)}`);
+      updateCartSummaryDOM(data);
+    },
+    error: function (xhr) {
+      const msg = xhr.responseJSON?.error || "Could not update cart quantity.";
+      alert(msg);
     },
   });
 });
 
-//cart minus
-$(".minus-cart").click(function () {
-  var id = $(this).attr("pid").toString();
-  var eml = this.parentNode.children[2];
-  // console.log(id);
+// Cart decrement (POST with CSRF)
+$(document).on("click", ".minus-cart", function () {
+  const btn = $(this);
+  const id = btn.attr("pid");
+  const row = btn.closest(".cart-item-row");
+  const qtyEl = btn.closest(".cart-qty-control").find(".cart-qty-value");
+  const itemTotalEl = row.find(".item-line-total");
+
   $.ajax({
-    type: "GET",
-    url: "/minuscart",
-    data: {
-      prod_id: id,
-    },
+    type: "POST",
+    url: "/minuscart/",
+    headers: { "X-CSRFToken": csrftoken },
+    data: { prod_id: id },
     success: function (data) {
-      eml.innerText = data.quantity;
-      document.getElementById("amount").innerText = data.amount;
-      document.getElementById("totalamount").innerText = data.totalamount;
+      if (data.quantity === 0) {
+        row.remove();
+        if ($(".cart-item-row").length === 0) location.reload();
+      } else {
+        qtyEl.text(data.quantity);
+        itemTotalEl.text(`Tk. ${Number(data.item_total).toFixed(2)}`);
+      }
+      updateCartSummaryDOM(data);
     },
   });
 });
 
-//Remove cart product
-$(".remove-cart").click(function () {
-  var id = $(this).attr("pid").toString();
-  var eml = this;
-  // console.log(id);
+// Cart remove (POST with CSRF)
+$(document).on("click", ".remove-cart", function (e) {
+  e.preventDefault();
+  const btn = $(this);
+  const id = btn.attr("pid");
+  const row = btn.closest(".cart-item-row");
+
   $.ajax({
-    type: "GET",
-    url: "/removecart",
-    data: {
-      prod_id: id,
-    },
+    type: "POST",
+    url: "/removecart/",
+    headers: { "X-CSRFToken": csrftoken },
+    data: { prod_id: id },
     success: function (data) {
-      document.getElementById("amount").innerText = data.amount;
-      document.getElementById("totalamount").innerText = data.totalamount;
-      eml.parentNode.parentNode.parentNode.parentNode.remove();
+      row.remove();
+      updateCartSummaryDOM(data);
+      if ($(".cart-item-row").length === 0) {
+        location.reload();
+      }
+    },
+  });
+});
+
+// AJAX Wishlist Toggle
+$(document).on("click", ".js-wishlist-toggle", function (e) {
+  e.preventDefault();
+  const btn = $(this);
+  const prodId = btn.attr("data-pid");
+
+  $.ajax({
+    type: "POST",
+    url: "/wishlist/toggle/",
+    headers: {
+      "X-CSRFToken": csrftoken,
+      "X-Requested-With": "XMLHttpRequest",
+    },
+    data: { prod_id: prodId },
+    success: function (data) {
+      const icon = btn.find("i");
+      if (data.added) {
+        btn.addClass("active");
+        icon.removeClass("far").addClass("fas");
+      } else {
+        btn.removeClass("active");
+        icon.removeClass("fas").addClass("far");
+      }
+      if ($("#nav-wishlist-count").length) {
+        $("#nav-wishlist-count").text(data.wishlist_count);
+      }
+    },
+    error: function (xhr) {
+      if (xhr.status === 403 || xhr.status === 401) {
+        window.location.href = "/accounts/login/";
+      }
     },
   });
 });

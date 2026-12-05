@@ -1,29 +1,46 @@
 {% extends 'Shop/base.html' %}
 {% load static %}
 {% block title %}Login{% endblock title %}
+
 {% block main-content %}
-<div class="container">
-    <div class="row my-3">
-        <div class="col-sm-6 offset-sm-3">
-            <h3>Login</h3>
-            <hr>
-            <form action="" method="post" novalidate class="shadow p-5">
-                {% csrf_token %}
-                 {%for fm in form %}
-                  {{fm.label_tag}} {{fm}} <small class="tex-danger">{{fm.errors|striptags}} </small>
-                 {% endfor %}
-                <small><a href="{% url 'password_reset'%}">Forgot Password ?</a></small> <br>
-                <input type="submit" class="btn btn-primary mt-4" value="Login">
-                <br>
-                <div class="text-center text-primary fw-bold"><small>New to aiQuestFashion ? <a
-                            href="{% url 'customerregistration' %}" class="text-danger">Create an Account</a> </small>
-                </div>
-                {% if form.non_field_errors %}
-                {% for error in form.non_field_errors %}
-                <p class="alert alert-danger my-3">{{error}}</p>
-                {% endfor %}
-                {% endif %}
-            </form>
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-5">
+            <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5">
+                <h3 class="fw-bold text-center mb-1">Welcome Back</h3>
+                <p class="text-muted small text-center mb-4">Log in to manage your cart and orders</p>
+
+                <form action="" method="post" novalidate>
+                    {% csrf_token %}
+                    {% for fm in form %}
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold" for="{{ fm.id_for_label }}">{{ fm.label }}</label>
+                        {{ fm }}
+                        {% if fm.errors %}
+                        <small class="text-danger">{{ fm.errors|striptags }}</small>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+
+                    <div class="d-flex justify-content-end mb-3">
+                        <a href="{% url 'password_reset' %}" class="small text-success text-decoration-none">Forgot Password?</a>
+                    </div>
+
+                    {% if form.non_field_errors %}
+                    {% for error in form.non_field_errors %}
+                    <div class="alert alert-danger py-2 small">{{ error }}</div>
+                    {% endfor %}
+                    {% endif %}
+
+                    <div class="d-grid mb-3">
+                        <button type="submit" class="btn btn-success btn-lg rounded-pill fw-semibold">Login</button>
+                    </div>
+
+                    <div class="text-center small text-muted">
+                        New to Ponnoala? <a href="{% url 'customerregistration' %}" class="text-success fw-semibold text-decoration-none">Create an Account</a>
+                    </div>
+                </form>
+            </div>
         </div>
     </div>
 </div>

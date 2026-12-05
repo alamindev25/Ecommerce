@@ -3,118 +3,201 @@
 <html lang="en">
 
 <head>
-    <!-- Required meta tags -->
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Ponnoala Fashion - Premium Lehenga, Saree, Borkha, Gents Pant & Baby Fashion online store in Bangladesh.">
 
-    <!-- Bootstrap CSS -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta1/dist/css/bootstrap.min.css" rel="stylesheet"
-        integrity="sha384-giJF6kkoqNQ00vy+HMDP7azOuL0xtbfIcaT9wjKHr8RbDVddVHyTfAAsrekwKmP1" crossorigin="anonymous">
+    <!-- Bootstrap 5.3 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
+        crossorigin="anonymous">
 
-    <!--Owl Carousel CSS-->
+    <!-- Owl Carousel & FontAwesome -->
     <link rel="stylesheet" href="{% static 'Shop/css/owl.carousel.min.css' %}">
-
-    <!--FontAwesome CSS-->
     <link rel="stylesheet" href="{% static 'Shop/css/all.min.css' %}">
 
-    <!--Custom CSS-->
+    <!-- Custom CSS -->
     <link rel="stylesheet" href="{% static 'Shop/css/style.css' %}">
 
-
-    <title>aiQuest | {% block title %} {% endblock title %} </title>
+    <title>Ponnoala | {% block title %}Fashion Store{% endblock title %}</title>
 </head>
 
 <body>
-    <nav class="navbar navbar-expand-lg navbar-dark bg-success">
+    <!-- Top Announcement Bar -->
+    <div class="promo-topbar py-1 text-center px-2">
+        <span><i class="fas fa-truck me-1 text-warning"></i> Free nationwide delivery on orders above <strong>Tk. 5,000</strong> &nbsp;|&nbsp; Cash on Delivery &amp; bKash/Nagad Available</span>
+    </div>
+
+    <!-- Main Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-light navbar-ponnoala sticky-top">
         <div class="container">
-            <a class="navbar-brand" href="/">Ponnoala</a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+            <a class="navbar-brand d-flex align-items-center gap-2" href="{% url 'home' %}">
+                <span class="brand-icon-badge"><i class="fas fa-shopping-bag"></i></span>
+                <span>Ponnoala</span>
+            </a>
+
+            <button class="navbar-toggler border-dark-subtle" type="button" data-bs-toggle="collapse"
                 data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false"
                 aria-label="Toggle navigation">
                 <span class="navbar-toggler-icon"></span>
             </button>
-            <div class="collapse navbar-collapse" id="navbarSupportedContent">
-                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
-                    <li class="nav-item">
-                        <a class="nav-link active" aria-current="page" href="/">Home</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link active" aria-current="page" href="#">Gift Card</a>
-                    </li>
 
+            <div class="collapse navbar-collapse" id="navbarSupportedContent">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0 gap-lg-1">
                     <li class="nav-item">
-                        <a class="nav-link active" aria-current="page" href="#">Delivery details</a>
+                        <a class="nav-link" href="{% url 'home' %}">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'shop' %}">All Shop</a>
                     </li>
                     <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle text-white" href="#" id="electronicsDropdown" role="button"
+                        <a class="nav-link dropdown-toggle" href="#" id="categoryDropdown" role="button"
                             data-bs-toggle="dropdown" aria-expanded="false">
-                            Bridal
+                            Categories
                         </a>
-                        <ul class="dropdown-menu" aria-labelledby="electronicsDropdown">
-                            <li><a class="dropdown-item" href="#">lehenga</a></li>
-                            <li><a class="dropdown-item" href="#">Saree</a></li>
+                        <ul class="dropdown-menu shadow border-0 rounded-3" aria-labelledby="categoryDropdown">
+                            {% for code, label in nav_categories %}
+                            <li><a class="dropdown-item" href="{% url 'category' code %}">{{ label }}</a></li>
+                            {% endfor %}
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item fw-semibold text-success" href="{% url 'shop' %}">View All Products</a></li>
                         </ul>
                     </li>
-
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'lehenga' %}">Bridal Lehenga</a>
+                    </li>
                 </ul>
-                <form class="d-flex">
-                    <input class="form-control me-2" type="search" placeholder="Search" aria-label="Search">
-                    <button class="btn btn-warning" type="submit">Search</button>
+
+                <!-- Search Bar -->
+                <form class="d-flex my-2 my-lg-0 me-lg-3" action="{% url 'shop' %}" method="get" role="search">
+                    <div class="input-group input-group-sm nav-search-group">
+                        <input class="form-control nav-search-input" type="search" name="q"
+                            value="{{ request.GET.q|default:'' }}" placeholder="Search saree, lehenga, brand..." aria-label="Search">
+                        <button class="btn nav-search-btn" type="submit" aria-label="Search">
+                            <i class="fas fa-search"></i>
+                        </button>
+                    </div>
                 </form>
-                <div>
-                    <ul class="navbar-nav me-auto mb-2 mb-lg-0">
-                        {% if request.user.is_authenticated %}
-                        <li class="nav-item dropdown mx-2">
-                            <a class="nav-link dropdown-toggle text-white" href="#" id="profileDropdown" role="button"
-                                data-bs-toggle="dropdown" aria-expanded="false">
-                                {{ request.user.username | capfirst }}
-                            </a>
-                            <ul class="dropdown-menu" aria-labelledby="profileDropdown">
-                                <li><a class="dropdown-item" href="#">Profile</a></li>
-                                <li><a class="dropdown-item" href="#">Orders</a></li>
-                                <li><a class="dropdown-item" href="{% url 'passwordchange' %}">Change Password</a></li>
-                                <!--<li><a class="dropdown-item" href="#">Logout</a></li>-->
-                                <form action="{% url 'logout' %}" method="post">
-                                {% csrf_token %}
-                                <button type="submit">Log Out</button>
+
+                <!-- Account, Wishlist, Cart -->
+                <ul class="navbar-nav align-items-lg-center gap-lg-1">
+                    {% if request.user.is_authenticated %}
+                    <li class="nav-item">
+                        <a href="{% url 'wishlist' %}" class="nav-link position-relative">
+                            <i class="far fa-heart me-1"></i>Wishlist
+                            <span id="nav-wishlist-count" class="badge rounded-pill bg-white text-dark shadow-sm">{{ wishlist_count }}</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="{% url 'showcart' %}" class="nav-link position-relative">
+                            <i class="fas fa-shopping-cart me-1"></i>Cart
+                            <span id="nav-cart-count" class="badge rounded-pill bg-success text-white">{{ cart_count }}</span>
+                        </a>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="profileDropdown"
+                            role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="far fa-user-circle me-1"></i>{{ request.user.username|capfirst }}
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end shadow border-0 rounded-3" aria-labelledby="profileDropdown">
+                            <li><a class="dropdown-item" href="{% url 'profile' %}"><i class="fas fa-user-plus me-2 text-muted"></i>Add Address</a></li>
+                            <li><a class="dropdown-item" href="{% url 'address' %}"><i class="fas fa-map-marker-alt me-2 text-muted"></i>Saved Addresses</a></li>
+                            <li><a class="dropdown-item" href="{% url 'orders' %}"><i class="fas fa-box me-2 text-muted"></i>My Orders</a></li>
+                            <li><a class="dropdown-item" href="{% url 'passwordchange' %}"><i class="fas fa-key me-2 text-muted"></i>Change Password</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <form action="{% url 'logout' %}" method="post" class="px-2">
+                                    {% csrf_token %}
+                                    <button type="submit" class="dropdown-item text-danger rounded">
+                                        <i class="fas fa-sign-out-alt me-2"></i>Log Out
+                                    </button>
                                 </form>
-                            </ul>
-                        </li>
-                        <li class="nav-item mx-2">
-                            <a href="#" class="nav-link text-white"><span
-                                    class="badge bg-danger">10</span> Cart </a>
-                        </li>
-                         {% else %}
-                        <li class="nav-item mx-2">
-                            <a href="{% url 'login' %}" class="nav-link text-white">Login</a>
-                        </li>
-                        <li class="nav-item mx-2">
-                            <a href="{% url 'customerregistration' %}" class="nav-link text-white">Registration</a>
-                        </li>
-                        {% endif %}
-                    </ul>
-                </div>
+                            </li>
+                        </ul>
+                    </li>
+                    {% else %}
+                    <li class="nav-item">
+                        <a href="{% url 'login' %}" class="nav-link">Login</a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="{% url 'customerregistration' %}" class="btn btn-nav-signup btn-sm ms-lg-1 px-3 py-2 rounded-pill shadow-sm">
+                            Sign Up
+                        </a>
+                    </li>
+                    {% endif %}
+                </ul>
             </div>
         </div>
     </nav>
-    {% block banner_slider %} {% endblock banner_slider %}
-    {% block livesale %} {% endblock livesale %}
-    {% block main-content %} {% endblock main-content %}
 
-    <!-- Start Footer -->
-    <footer class="container-fluid bg-success text-center p-2 mt-5">
-        <small class="text-white">Copyright &copy; 2023 || Designed By aiQuest || </small>
-        <img src="{% static 'Shop/images/paymentlogo.png' %}" alt="" srcset="" class="img-fluid" height="2px">
-    </footer> <!-- End Footer -->
+    <!-- Global Messages -->
+    {% if messages %}
+    <div class="container mt-3">
+        {% for message in messages %}
+        <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags|default:'info' }}{% endif %} alert-dismissible fade show shadow-sm" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
 
-    <!-- Jquery -->
+    <main>
+        {% block banner_slider %}{% endblock banner_slider %}
+        {% block livesale %}{% endblock livesale %}
+        {% block main-content %}{% endblock main-content %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="site-footer pt-5 pb-3 mt-5">
+        <div class="container">
+            <div class="row g-4">
+                <div class="col-md-4">
+                    <h5 class="fw-bold mb-3 d-flex align-items-center gap-2 text-dark">
+                        <span class="brand-icon-badge" style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); color: #ffffff;"><i class="fas fa-shopping-bag"></i></span>
+                        <span>Ponnoala Fashion</span>
+                    </h5>
+                    <p class="small text-secondary mb-0">
+                        Your trusted destination for authentic Bangladeshi Lehenga, Saree, Borkha, Gents Pant, and Baby Fashion — delivered across all 64 districts.
+                    </p>
+                </div>
+                <div class="col-md-3 col-6">
+                    <h6 class="site-footer-heading mb-3">Shop Categories</h6>
+                    <ul class="list-unstyled small d-grid gap-2">
+                        {% for code, label in nav_categories %}
+                        <li><a href="{% url 'category' code %}">{{ label }}</a></li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                <div class="col-md-2 col-6">
+                    <h6 class="site-footer-heading mb-3">Account</h6>
+                    <ul class="list-unstyled small d-grid gap-2">
+                        <li><a href="{% url 'shop' %}">Browse Shop</a></li>
+                        <li><a href="{% url 'showcart' %}">Shopping Cart</a></li>
+                        <li><a href="{% url 'orders' %}">Track Orders</a></li>
+                        <li><a href="{% url 'wishlist' %}">Wishlist</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-3">
+                    <h6 class="site-footer-heading mb-3">Secure Payments</h6>
+                    <p class="small text-secondary mb-2">Cash on Delivery, bKash, Nagad &amp; Cards supported.</p>
+                    <div class="footer-payment-pill shadow-sm">
+                        <img src="{% static 'Shop/images/paymentlogo.png' %}" alt="Accepted Payment Methods" class="img-fluid" style="max-height: 36px;">
+                    </div>
+                </div>
+            </div>
+            <hr class="footer-divider my-4">
+            <div class="d-flex flex-column flex-sm-row justify-content-between align-items-center small text-secondary">
+                <span>&copy; 2026 <strong style="color: #92400e;">Ponnoala Fashion</strong>. All rights reserved.</span>
+                <span>Fast &amp; Scalable E-Commerce Platform</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
     <script src="https://code.jquery.com/jquery-3.5.1.min.js"
         integrity="sha256-9/aliU8dGd2tb6OSsuzixeV4y/faTqgFtohetphbbj0=" crossorigin="anonymous"></script>
-    <!-- Bootstrap Bundle with Popper -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta1/dist/js/bootstrap.bundle.min.js"
-        integrity="sha384-ygbV9kiqUc6oa4msXn9868pTtWMgiQaeYH7/t7LECLbyPA2x65Kgf80OJFdroafW"
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
         crossorigin="anonymous"></script>
-
     <script src="{% static 'Shop/js/owl.carousel.min.js' %}"></script>
     <script src="{% static 'Shop/js/all.min.js' %}"></script>
     <script src="{% static 'Shop/js/myscript.js' %}"></script>
