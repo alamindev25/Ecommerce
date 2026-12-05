@@ -1,26 +1,165 @@
 {% extends 'Shop/base.html' %}
 {% load static %}
-{% block title %}Product Detail{% endblock title %}
+{% block title %}{{ product.title }}{% endblock title %}
+
 {% block main-content %}
-<div class="container my-5">
-    <div class="row">
-        <div class="col-sm-6 text-center align-self-center">
-            <img src="{{product.product_image.url}}" alt="" class="img-fluid img-thumbnail">
-        </div>
-        <div class="col-sm-5 offset-sm-1">
-            <h2>Product Title:{{product.title}} </h2>
-            <hr>
-            <p>Product Description:{{product.description}} </p> <br>
-            <h4>Tk.{{product.discounted_price}} <small class="fw-light text-decoration-line-through">{{product.selling_price}}</small></h4> <br>
-            <a href="#" class="btn btn-primary shadow px-5 py-2">Add to Cart</a>
-            <a href="#" class="btn btn-danger shadow px-5 py-2 ms-4">Buy Now</a>
-            <h5 class="mt-5">Available Offers</h5>
-            <ul>
-                <li>Bkash Offer 5% Unlimited Cashback on Payment</li>
-                <li>Special Price Get extra Tk.5000 off (price inclusive of discount)</li>
-                <li>Partner Offer Tk. 1000 Gift Card on Every 1000th Transaction with Bkash, Nagad.</li>
-            </ul>
+<div class="container my-4">
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb small">
+            <li class="breadcrumb-item"><a href="{% url 'home' %}" class="text-success text-decoration-none">Home</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'category' product.category %}" class="text-success text-decoration-none">{{ product.get_category_display }}</a></li>
+            <li class="breadcrumb-item active" aria-current="page">{{ product.title }}</li>
+        </ol>
+    </nav>
+
+    <div class="card border-0 shadow-sm rounded-4 p-3 p-md-4 mb-5">
+        <div class="row g-4 align-items-start">
+            <!-- Image -->
+            <div class="col-md-5 text-center">
+                <div class="position-relative bg-light rounded-3 p-3">
+                    {% if product.discount_percent > 0 %}
+                    <span class="discount-badge">-{{ product.discount_percent }}% OFF</span>
+                    {% endif %}
+                    <img src="{{ product.product_image.url }}" alt="{{ product.title }}" class="img-fluid rounded-3" style="max-height: 440px; object-fit: contain;">
+                </div>
+            </div>
+
+            <!-- Details -->
+            <div class="col-md-7">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <span class="badge bg-success-subtle text-success border border-success-subtle mb-2">{{ product.get_category_display }} &bull; {{ product.brand }}</span>
+                        <h2 class="fw-bold mb-2">{{ product.title }}</h2>
+                    </div>
+
+                    {% if request.user.is_authenticated %}
+                    <button type="button"
+                        class="btn btn-outline-danger rounded-circle js-wishlist-toggle {% if in_wishlist %}active{% endif %}"
+                        data-pid="{{ product.id }}"
+                        title="Save to Wishlist">
+                        <i class="{% if in_wishlist %}fas{% else %}far{% endif %} fa-heart"></i>
+                    </button>
+                    {% endif %}
+                </div>
+
+                <!-- Rating -->
+                <div class="d-flex align-items-center gap-2 mb-3">
+                    <span class="text-warning fw-bold">
+                        <i class="fas fa-star"></i> {{ avg_rating|default:"New" }}
+                    </span>
+                    <span class="text-muted small">({{ review_count }} review{{ review_count|pluralize }})</span>
+                    <span class="mx-2 text-muted">|</span>
+                    {% if product.in_stock %}
+                    <span class="badge bg-success-subtle text-success"><i class="fas fa-check-circle me-1"></i>In Stock ({{ product.stock }} available)</span>
+                    {% else %}
+                    <span class="badge bg-danger-subtle text-danger"><i class="fas fa-times-circle me-1"></i>Out of Stock</span>
+                    {% endif %}
+                </div>
+
+                <!-- Price -->
+                <div class="p-3 rounded-3 bg-light mb-3 d-flex align-items-baseline gap-3">
+                    <span class="display-6 fw-bold text-success mb-0">Tk. {{ product.discounted_price|floatformat:0 }}</span>
+                    {% if product.selling_price > product.discounted_price %}
+                    <span class="fs-5 text-muted text-decoration-line-through">Tk. {{ product.selling_price|floatformat:0 }}</span>
+                    <span class="badge bg-danger">Save {{ product.discount_percent }}%</span>
+                    {% endif %}
+                </div>
+
+                <p class="text-secondary mb-4">{{ product.description }}</p>
+
+                <!-- Add to Cart / Buy Now -->
+                {% if product.in_stock %}
+                <form action="{% url 'add-to-cart' %}" method="post" class="mb-4">
+                    {% csrf_token %}
+                    <input type="hidden" name="prod_id" value="{{ product.id }}">
+                    <div class="row g-2 align-items-center">
+                        <div class="col-auto">
+                            <label for="qtyInput" class="small fw-semibold text-muted me-1">Qty:</label>
+                            <input id="qtyInput" type="number" name="quantity" value="1" min="1" max="{{ product.stock }}"
+                                class="form-control d-inline-block text-center" style="width: 85px;">
+                        </div>
+                        <div class="col-sm-auto d-grid">
+                            <button type="submit" class="btn btn-success btn-lg px-4 rounded-pill fw-semibold">
+                                <i class="fas fa-cart-plus me-2"></i>Add to Cart
+                            </button>
+                        </div>
+                        <div class="col-sm-auto d-grid">
+                            <button type="submit" name="buy_now" value="1" class="btn btn-warning btn-lg px-4 rounded-pill fw-bold">
+                                <i class="fas fa-bolt me-2"></i>Buy Now
+                            </button>
+                        </div>
+                    </div>
+                </form>
+                {% else %}
+                <div class="alert alert-warning">This item is currently out of stock. Save it to your wishlist to check back later!</div>
+                {% endif %}
+
+                <!-- Offers -->
+                <div class="border-top pt-3">
+                    <h6 class="fw-bold mb-2"><i class="fas fa-tags text-success me-2"></i>Available Offers &amp; Guarantees</h6>
+                    <ul class="list-unstyled small text-muted d-grid gap-1 mb-0">
+                        <li><i class="fas fa-check text-success me-2"></i>Free delivery on orders above Tk. 5,000</li>
+                        <li><i class="fas fa-check text-success me-2"></i>Cash on Delivery, bKash, Nagad &amp; Card accepted</li>
+                        <li><i class="fas fa-check text-success me-2"></i>7-day easy return &amp; exchange policy</li>
+                    </ul>
+                </div>
+            </div>
         </div>
     </div>
+
+    <!-- Customer Reviews -->
+    <div class="row g-4 mb-5">
+        <div class="col-lg-5">
+            <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
+                <h5 class="fw-bold mb-3">{% if user_review %}Update Your Review{% else %}Write a Review{% endif %}</h5>
+                {% if request.user.is_authenticated %}
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Rating</label>
+                        {{ review_form.rating }}
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Your Review</label>
+                        {{ review_form.comment }}
+                    </div>
+                    <button type="submit" class="btn btn-success rounded-pill px-4 fw-semibold">Submit Review</button>
+                </form>
+                {% else %}
+                <p class="text-muted small">Please <a href="{% url 'login' %}?next={{ request.path }}" class="text-success fw-semibold">log in</a> to write a review for this product.</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="col-lg-7">
+            <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
+                <h5 class="fw-bold mb-3">Customer Reviews ({{ review_count }})</h5>
+                {% for review in reviews %}
+                <div class="border-bottom pb-3 mb-3">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <strong>{{ review.user.username|capfirst }}</strong>
+                        <span class="badge bg-warning text-dark">{{ review.rating }} ★</span>
+                    </div>
+                    <p class="mb-1 text-secondary small">{{ review.comment }}</p>
+                    <small class="text-muted">{{ review.created_at|date:"M d, Y" }}</small>
+                </div>
+                {% empty %}
+                <p class="text-muted mb-0">No reviews yet. Be the first to review this product!</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Related Products -->
+    {% if related_products %}
+    <section>
+        <h4 class="fw-bold mb-3">You May Also Like</h4>
+        <div class="row g-3 row-cols-2 row-cols-md-4">
+            {% for product in related_products %}
+            <div class="col">{% include 'Shop/_product_card.html' %}</div>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
 </div>
 {% endblock main-content %}

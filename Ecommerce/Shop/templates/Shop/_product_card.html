@@ -1,0 +1,57 @@
+<div class="product-card">
+    <div class="product-card-img-wrap">
+        {% if product.discount_percent > 0 %}
+        <span class="discount-badge">-{{ product.discount_percent }}%</span>
+        {% endif %}
+
+        {% if request.user.is_authenticated %}
+        <button type="button"
+            class="wishlist-float-btn js-wishlist-toggle {% if product.id in wishlist_ids %}active{% endif %}"
+            data-pid="{{ product.id }}"
+            aria-label="Toggle wishlist">
+            <i class="{% if product.id in wishlist_ids %}fas{% else %}far{% endif %} fa-heart"></i>
+        </button>
+        {% endif %}
+
+        <a href="{% url 'product-detail' product.id %}">
+            <img src="{{ product.product_image.url }}" class="product-card-img" alt="{{ product.title }}" loading="lazy">
+        </a>
+    </div>
+
+    <div class="product-card-body">
+        <div class="d-flex justify-content-between align-items-center mb-1">
+            <span class="badge bg-light text-secondary border text-uppercase" style="font-size: 0.68rem;">{{ product.brand }}</span>
+            {% if product.avg_rating %}
+            <small class="text-warning fw-semibold">
+                <i class="fas fa-star"></i> {{ product.avg_rating|floatformat:1 }}
+                <span class="text-muted">({{ product.review_count }})</span>
+            </small>
+            {% endif %}
+        </div>
+
+        <a href="{% url 'product-detail' product.id %}" class="product-title-link mb-2">
+            {{ product.title }}
+        </a>
+
+        <div class="mt-auto">
+            <div class="d-flex align-items-baseline gap-2 mb-2">
+                <span class="fw-bold fs-6 text-success">Tk. {{ product.discounted_price|floatformat:0 }}</span>
+                {% if product.selling_price > product.discounted_price %}
+                <small class="text-muted text-decoration-line-through">Tk. {{ product.selling_price|floatformat:0 }}</small>
+                {% endif %}
+            </div>
+
+            {% if product.in_stock %}
+            <form action="{% url 'add-to-cart' %}" method="post" class="d-grid">
+                {% csrf_token %}
+                <input type="hidden" name="prod_id" value="{{ product.id }}">
+                <button type="submit" class="btn btn-outline-success btn-sm fw-semibold rounded-pill">
+                    <i class="fas fa-cart-plus me-1"></i> Add to Cart
+                </button>
+            </form>
+            {% else %}
+            <button type="button" class="btn btn-light btn-sm w-100 text-muted rounded-pill" disabled>Out of Stock</button>
+            {% endif %}
+        </div>
+    </div>
+</div>

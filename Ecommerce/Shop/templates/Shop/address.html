@@ -1,48 +1,71 @@
 {% extends 'Shop/base.html' %}
 {% load static %}
-{% block title %}Buy Now{% endblock title %}
+{% block title %}Saved Addresses{% endblock title %}
+
 {% block main-content %}
 <div class="container my-5">
-    <div class="row">
-        <h3>Welcome <span class="text-capitalize">{{ request.user.username }}</span></h3>
-        <div class="col-sm-2 border-end">
-            <ul class="list-unstyled">
-                <li class="d-grid"><a href="{% url 'profile' %}" class="btn ">Profile</a></li>
-                <li class="d-grid"><a href="{% url 'address' %}" class="btn {{ active }}">Address</a></li>
-            </ul>
+    <div class="row g-4">
+        <div class="col-lg-3">
+            <div class="card border-0 shadow-sm rounded-4 p-3">
+                <h6 class="fw-bold mb-3 px-2">Hello, {{ request.user.username|capfirst }}</h6>
+                <div class="list-group list-group-flush">
+                    <a href="{% url 'profile' %}" class="list-group-item list-group-item-action rounded">Add Address</a>
+                    <a href="{% url 'address' %}" class="list-group-item list-group-item-action active bg-success border-success rounded">Saved Addresses</a>
+                    <a href="{% url 'orders' %}" class="list-group-item list-group-item-action rounded">My Orders</a>
+                    <a href="{% url 'wishlist' %}" class="list-group-item list-group-item-action rounded">Wishlist</a>
+                    <a href="{% url 'passwordchange' %}" class="list-group-item list-group-item-action rounded">Change Password</a>
+                </div>
+            </div>
         </div>
-        <div class="col-sm-9 offset-sm-1">
-            <div class="row">
-                <div class="col-sm-6">
-                    <div class="card">
-                        <div class="card-body">
-                            <h3>Address 1</h3>
-                            <p>Name: Ripon Mia</p>
-                            <p>Division: Dhaka</p>
-                            <p>District: Dhaka</p>
-                            <p>Thana: Dhaka</p>
-                            <p>Vill/Road No: 152/2k, Green Road</p>
-                            <p>Contact No: 01765656....</p>
-                            <p>Zipcode: 1205</p>
 
+        <div class="col-lg-9">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h3 class="fw-bold mb-0">Saved Addresses</h3>
+                <a href="{% url 'profile' %}" class="btn btn-success btn-sm rounded-pill px-3"><i class="fas fa-plus me-1"></i>Add New</a>
+            </div>
+
+            <div class="row g-3">
+                {% for ad in add %}
+                <div class="col-md-6">
+                    <div class="card border-0 shadow-sm rounded-4 h-100 {% if ad.is_default %}border border-success{% endif %}">
+                        <div class="card-body p-4 d-flex flex-column">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <h5 class="fw-bold mb-0">{{ ad.name }}</h5>
+                                {% if ad.is_default %}
+                                <span class="badge bg-success">Default</span>
+                                {% endif %}
+                            </div>
+                            <div class="small text-muted d-grid gap-1 mb-3">
+                                {% if ad.phone %}<div><strong>Phone:</strong> {{ ad.phone }}</div>{% endif %}
+                                <div><strong>Address:</strong> {{ ad.villorroad }}</div>
+                                <div><strong>Thana / District:</strong> {{ ad.thana }}, {{ ad.district }}</div>
+                                <div><strong>Division &amp; Zip:</strong> {{ ad.division }} - {{ ad.zipcode }}</div>
+                            </div>
+                            <div class="mt-auto d-flex gap-2">
+                                {% if not ad.is_default %}
+                                <form action="{% url 'set-default-address' ad.id %}" method="post">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-outline-success btn-sm rounded-pill">Set Default</button>
+                                </form>
+                                {% endif %}
+                                <form action="{% url 'delete-address' ad.id %}" method="post">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-outline-danger btn-sm rounded-pill">Delete</button>
+                                </form>
+                            </div>
                         </div>
                     </div>
                 </div>
-                <div class="col-sm-6">
-                    <div class="card">
-                        <div class="card-body">
-                            <h3>Address 2</h3>
-                            <p>Name: Imam Hossain</p>
-                            <p>Division: Rajshahi</p>
-                            <p>District: Rajshahi</p>
-                            <p>Thana: Rajshahi</p>
-                            <p>Vill/Road No: University Road</p>
-                            <p>Contact No: 01765656....</p>
-                            <p>Zipcode: 70...</p>
-
-                        </div>
+                {% empty %}
+                <div class="col-12">
+                    <div class="card border-0 shadow-sm rounded-4 p-5 text-center">
+                        <i class="fas fa-map-marker-alt fs-1 text-muted mb-3"></i>
+                        <h5>No saved addresses yet</h5>
+                        <p class="text-muted small">Add a delivery address so you can check out in seconds.</p>
+                        <div><a href="{% url 'profile' %}" class="btn btn-success rounded-pill px-4">Add Address</a></div>
                     </div>
                 </div>
+                {% endfor %}
             </div>
         </div>
     </div>
