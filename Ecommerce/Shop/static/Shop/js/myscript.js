@@ -51,6 +51,30 @@ function updateCartSummaryDOM(data) {
   }
 }
 
+function showPonnoalaToast(message, isError = false) {
+  const container = $("#ponnoalaToastContainer");
+  if (!container.length) return;
+  const bgClass = isError ? "bg-danger text-white" : "bg-dark text-warning";
+  const toastEl = $(
+    `<div class="px-4 py-2 rounded-pill shadow-lg small fw-semibold ${bgClass} mb-2">${message}</div>`
+  );
+  container.append(toastEl);
+  setTimeout(() => toastEl.fadeOut(300, () => toastEl.remove()), 2400);
+}
+
+// Back-to-top button visibility & smooth scroll
+$(window).on("scroll", function () {
+  if ($(this).scrollTop() > 360) {
+    $("#backToTopBtn").css("display", "inline-flex");
+  } else {
+    $("#backToTopBtn").hide();
+  }
+});
+
+$(document).on("click", "#backToTopBtn", function () {
+  $("html, body").animate({ scrollTop: 0 }, 350);
+});
+
 // Cart increment (POST with CSRF)
 $(document).on("click", ".plus-cart", function () {
   const btn = $(this);
@@ -70,7 +94,7 @@ $(document).on("click", ".plus-cart", function () {
     },
     error: function (xhr) {
       const msg = xhr.responseJSON?.error || "Could not update cart quantity.";
-      alert(msg);
+      showPonnoalaToast(msg, true);
     },
   });
 });
@@ -142,9 +166,11 @@ $(document).on("click", ".js-wishlist-toggle", function (e) {
       if (data.added) {
         btn.addClass("active");
         icon.removeClass("far").addClass("fas");
+        showPonnoalaToast("Saved to your Wishlist!");
       } else {
         btn.removeClass("active");
         icon.removeClass("fas").addClass("far");
+        showPonnoalaToast("Removed from Wishlist.");
       }
       if ($("#nav-wishlist-count").length) {
         $("#nav-wishlist-count").text(data.wishlist_count);
