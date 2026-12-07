@@ -42,7 +42,7 @@
             </button>
 
             <div class="collapse navbar-collapse" id="navbarSupportedContent">
-                <ul class="navbar-nav me-auto mb-2 mb-lg-0 gap-lg-1">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0 align-items-lg-center">
                     <li class="nav-item">
                         <a class="nav-link" href="{% url 'home' %}">Home</a>
                     </li>
@@ -63,15 +63,15 @@
                         </ul>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="{% url 'lehenga' %}">Bridal Lehenga</a>
+                        <a class="nav-link" href="{% url 'lehenga' %}">Lehenga</a>
                     </li>
                 </ul>
 
                 <!-- Search Bar -->
-                <form class="d-flex my-2 my-lg-0 me-lg-3" action="{% url 'shop' %}" method="get" role="search">
+                <form class="d-flex my-2 my-lg-0 me-lg-2" action="{% url 'shop' %}" method="get" role="search">
                     <div class="input-group input-group-sm nav-search-group">
                         <input class="form-control nav-search-input" type="search" name="q"
-                            value="{{ request.GET.q|default:'' }}" placeholder="Search saree, lehenga, brand..." aria-label="Search">
+                            value="{{ request.GET.q|default:'' }}" placeholder="Search saree, lehenga..." aria-label="Search">
                         <button class="btn nav-search-btn" type="submit" aria-label="Search">
                             <i class="fas fa-search"></i>
                         </button>
@@ -79,18 +79,20 @@
                 </form>
 
                 <!-- Account, Wishlist, Cart -->
-                <ul class="navbar-nav align-items-lg-center gap-lg-1">
-                    {% if request.user.is_authenticated %}
+                <ul class="navbar-nav align-items-lg-center gap-1">
                     <li class="nav-item">
-                        <a href="{% url 'wishlist' %}" class="nav-link position-relative">
-                            <i class="far fa-heart me-1"></i>Wishlist
-                            <span id="nav-wishlist-count" class="badge rounded-pill bg-white text-dark shadow-sm">{{ wishlist_count }}</span>
+                        <a href="{% url 'showcart' %}" class="nav-link">
+                            <i class="fas fa-shopping-cart"></i>
+                            <span>Cart</span>
+                            <span id="nav-cart-count" class="badge rounded-pill bg-success text-white">{{ cart_count }}</span>
                         </a>
                     </li>
+                    {% if request.user.is_authenticated %}
                     <li class="nav-item">
-                        <a href="{% url 'showcart' %}" class="nav-link position-relative">
-                            <i class="fas fa-shopping-cart me-1"></i>Cart
-                            <span id="nav-cart-count" class="badge rounded-pill bg-success text-white">{{ cart_count }}</span>
+                        <a href="{% url 'wishlist' %}" class="nav-link">
+                            <i class="far fa-heart"></i>
+                            <span>Wishlist</span>
+                            <span id="nav-wishlist-count" class="badge rounded-pill bg-white text-dark shadow-sm">{{ wishlist_count }}</span>
                         </a>
                     </li>
                     <li class="nav-item dropdown">
@@ -119,7 +121,7 @@
                         <a href="{% url 'login' %}" class="nav-link">Login</a>
                     </li>
                     <li class="nav-item">
-                        <a href="{% url 'customerregistration' %}" class="btn btn-nav-signup btn-sm ms-lg-1 px-3 py-2 rounded-pill shadow-sm">
+                        <a href="{% url 'customerregistration' %}" class="btn btn-nav-signup btn-sm ms-lg-1 px-3 py-2 rounded-pill shadow-sm text-nowrap">
                             Sign Up
                         </a>
                     </li>

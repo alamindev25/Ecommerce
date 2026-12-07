@@ -13,7 +13,11 @@ function getCookie(name) {
   return cookieValue;
 }
 
-const csrftoken = getCookie("csrftoken");
+function getCsrfToken() {
+  const input = document.querySelector('[name="csrfmiddlewaretoken"]');
+  if (input && input.value) return input.value;
+  return getCookie("csrftoken");
+}
 
 // Initialize all category product carousels
 $(document).ready(function () {
@@ -85,7 +89,7 @@ $(document).on("click", ".plus-cart", function () {
   $.ajax({
     type: "POST",
     url: "/pluscart/",
-    headers: { "X-CSRFToken": csrftoken },
+    headers: { "X-CSRFToken": getCsrfToken() },
     data: { prod_id: id },
     success: function (data) {
       qtyEl.text(data.quantity);
@@ -110,7 +114,7 @@ $(document).on("click", ".minus-cart", function () {
   $.ajax({
     type: "POST",
     url: "/minuscart/",
-    headers: { "X-CSRFToken": csrftoken },
+    headers: { "X-CSRFToken": getCsrfToken() },
     data: { prod_id: id },
     success: function (data) {
       if (data.quantity === 0) {
@@ -135,7 +139,7 @@ $(document).on("click", ".remove-cart", function (e) {
   $.ajax({
     type: "POST",
     url: "/removecart/",
-    headers: { "X-CSRFToken": csrftoken },
+    headers: { "X-CSRFToken": getCsrfToken() },
     data: { prod_id: id },
     success: function (data) {
       row.remove();
@@ -157,7 +161,7 @@ $(document).on("click", ".js-wishlist-toggle", function (e) {
     type: "POST",
     url: "/wishlist/toggle/",
     headers: {
-      "X-CSRFToken": csrftoken,
+      "X-CSRFToken": getCsrfToken(),
       "X-Requested-With": "XMLHttpRequest",
     },
     data: { prod_id: prodId },

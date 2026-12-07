@@ -1,3 +1,4 @@
+from dataclasses import dataclass
 import uuid
 from django.core.cache import cache
 from django.db import transaction
@@ -9,6 +10,17 @@ from .signals import invalidate_catalog_cache
 
 SHIPPING_CHARGE = 70.0
 FREE_SHIPPING_THRESHOLD = 5000.0
+SESSION_CART_KEY = 'cart'
+
+
+@dataclass
+class GuestCartItem:
+    product: Product
+    quantity: int
+
+    @property
+    def total_cost(self) -> float:
+        return round(self.quantity * self.product.discounted_price, 2)
 
 
 class StockError(ValueError):
@@ -149,6 +161,111 @@ def remove_cart_item(user, product_id: int, coupon: Coupon | None = None) -> dic
     Cart.objects.filter(user=user, product_id=product_id).delete()
     remaining_items = list(Cart.objects.filter(user=user).select_related('product'))
     return calculate_cart_summary(remaining_items, coupon=coupon)
+
+
+def get_session_cart_items(session) -> list[GuestCartItem]:
+    raw_cart = session.get(SESSION_CART_KEY, {})
+    if not raw_cart:
+        return []
+    product_ids = [int(pid) for pid in raw_cart.keys() if str(pid).isdigit()]
+    products_by_id = {
+        p.id: p for p in Product.objects.filter(id__in=product_ids, is_active=True)
+    }
+    items = []
+    cleaned = {}
+    for pid_str, qty in raw_cart.items():
+        if not str(pid_str).isdigit():
+            continue
+        pid = int(pid_str)
+        product = products_by_id.get(pid)
+        if not product or product.stock < 1:
+            continue
+        safe_qty = max(1, min(int(qty), product.stock))
+        cleaned[str(pid)] = safe_qty
+        items.append(GuestCartItem(product=product, quantity=safe_qty))
+
+    if cleaned != raw_cart:
+        session[SESSION_CART_KEY] = cleaned
+        session.modified = True
+    return items
+
+
+def add_product_to_session_cart(session, product_id: int, quantity: int = 1) -> int:
+    quantity = max(1, int(quantity))
+    product = Product.objects.get(pk=product_id, is_active=True)
+    if product.stock < 1:
+        raise StockError(f'"{product.title}" is currently out of stock.')
+
+    raw_cart = dict(session.get(SESSION_CART_KEY, {}))
+    key = str(product.id)
+    current_qty = int(raw_cart.get(key, 0))
+    new_qty = current_qty + quantity
+
+    if new_qty > product.stock:
+        raw_cart[key] = product.stock
+        session[SESSION_CART_KEY] = raw_cart
+        session.modified = True
+        raise StockError(f'Only {product.stock} unit(s) of "{product.title}" available in stock.')
+
+    raw_cart[key] = new_qty
+    session[SESSION_CART_KEY] = raw_cart
+    session.modified = True
+    return new_qty
+
+
+def update_session_cart_quantity(session, product_id: int, delta: int, coupon: Coupon | None = None) -> dict:
+    product = Product.objects.get(pk=product_id, is_active=True)
+    raw_cart = dict(session.get(SESSION_CART_KEY, {}))
+    key = str(product.id)
+    if key not in raw_cart:
+        raise Cart.DoesNotExist('Cart item not found.')
+
+    new_qty = int(raw_cart[key]) + delta
+    if delta > 0 and new_qty > product.stock:
+        raise StockError(f'Maximum available stock ({product.stock}) reached.')
+
+    if new_qty < 1:
+        raw_cart.pop(key, None)
+        item_qty = 0
+        item_total = 0.0
+    else:
+        raw_cart[key] = new_qty
+        item_qty = new_qty
+        item_total = round(new_qty * product.discounted_price, 2)
+
+    session[SESSION_CART_KEY] = raw_cart
+    session.modified = True
+
+    remaining_items = get_session_cart_items(session)
+    summary = calculate_cart_summary(remaining_items, coupon=coupon)
+    summary['quantity'] = item_qty
+    summary['item_total'] = item_total
+    return summary
+
+
+def remove_session_cart_item(session, product_id: int, coupon: Coupon | None = None) -> dict:
+    raw_cart = dict(session.get(SESSION_CART_KEY, {}))
+    raw_cart.pop(str(product_id), None)
+    session[SESSION_CART_KEY] = raw_cart
+    session.modified = True
+    remaining_items = get_session_cart_items(session)
+    return calculate_cart_summary(remaining_items, coupon=coupon)
+
+
+@transaction.atomic
+def merge_session_cart_to_user(user, session) -> None:
+    raw_cart = session.get(SESSION_CART_KEY)
+    if not raw_cart:
+        return
+    for pid_str, qty in list(raw_cart.items()):
+        if not str(pid_str).isdigit():
+            continue
+        try:
+            add_product_to_cart(user, int(pid_str), quantity=int(qty))
+        except (Product.DoesNotExist, StockError, ValueError):
+            continue
+    session.pop(SESSION_CART_KEY, None)
+    session.modified = True
 
 
 @transaction.atomic
