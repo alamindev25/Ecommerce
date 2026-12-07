@@ -13,7 +13,11 @@ function getCookie(name) {
   return cookieValue;
 }
 
-const csrftoken = getCookie("csrftoken");
+function getCsrfToken() {
+  const input = document.querySelector('[name="csrfmiddlewaretoken"]');
+  if (input && input.value) return input.value;
+  return getCookie("csrftoken");
+}
 
 // Initialize all category product carousels
 $(document).ready(function () {
@@ -51,6 +55,30 @@ function updateCartSummaryDOM(data) {
   }
 }
 
+function showPonnoalaToast(message, isError = false) {
+  const container = $("#ponnoalaToastContainer");
+  if (!container.length) return;
+  const bgClass = isError ? "bg-danger text-white" : "bg-dark text-warning";
+  const toastEl = $(
+    `<div class="px-4 py-2 rounded-pill shadow-lg small fw-semibold ${bgClass} mb-2">${message}</div>`
+  );
+  container.append(toastEl);
+  setTimeout(() => toastEl.fadeOut(300, () => toastEl.remove()), 2400);
+}
+
+// Back-to-top button visibility & smooth scroll
+$(window).on("scroll", function () {
+  if ($(this).scrollTop() > 360) {
+    $("#backToTopBtn").css("display", "inline-flex");
+  } else {
+    $("#backToTopBtn").hide();
+  }
+});
+
+$(document).on("click", "#backToTopBtn", function () {
+  $("html, body").animate({ scrollTop: 0 }, 350);
+});
+
 // Cart increment (POST with CSRF)
 $(document).on("click", ".plus-cart", function () {
   const btn = $(this);
@@ -61,7 +89,7 @@ $(document).on("click", ".plus-cart", function () {
   $.ajax({
     type: "POST",
     url: "/pluscart/",
-    headers: { "X-CSRFToken": csrftoken },
+    headers: { "X-CSRFToken": getCsrfToken() },
     data: { prod_id: id },
     success: function (data) {
       qtyEl.text(data.quantity);
@@ -70,7 +98,7 @@ $(document).on("click", ".plus-cart", function () {
     },
     error: function (xhr) {
       const msg = xhr.responseJSON?.error || "Could not update cart quantity.";
-      alert(msg);
+      showPonnoalaToast(msg, true);
     },
   });
 });
@@ -86,7 +114,7 @@ $(document).on("click", ".minus-cart", function () {
   $.ajax({
     type: "POST",
     url: "/minuscart/",
-    headers: { "X-CSRFToken": csrftoken },
+    headers: { "X-CSRFToken": getCsrfToken() },
     data: { prod_id: id },
     success: function (data) {
       if (data.quantity === 0) {
@@ -111,7 +139,7 @@ $(document).on("click", ".remove-cart", function (e) {
   $.ajax({
     type: "POST",
     url: "/removecart/",
-    headers: { "X-CSRFToken": csrftoken },
+    headers: { "X-CSRFToken": getCsrfToken() },
     data: { prod_id: id },
     success: function (data) {
       row.remove();
@@ -133,7 +161,7 @@ $(document).on("click", ".js-wishlist-toggle", function (e) {
     type: "POST",
     url: "/wishlist/toggle/",
     headers: {
-      "X-CSRFToken": csrftoken,
+      "X-CSRFToken": getCsrfToken(),
       "X-Requested-With": "XMLHttpRequest",
     },
     data: { prod_id: prodId },
@@ -142,9 +170,11 @@ $(document).on("click", ".js-wishlist-toggle", function (e) {
       if (data.added) {
         btn.addClass("active");
         icon.removeClass("far").addClass("fas");
+        showPonnoalaToast("Saved to your Wishlist!");
       } else {
         btn.removeClass("active");
         icon.removeClass("fas").addClass("far");
+        showPonnoalaToast("Removed from Wishlist.");
       }
       if ($("#nav-wishlist-count").length) {
         $("#nav-wishlist-count").text(data.wishlist_count);
