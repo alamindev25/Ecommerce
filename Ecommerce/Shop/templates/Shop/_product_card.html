@@ -1,17 +1,27 @@
 <div class="product-card">
     <div class="product-card-img-wrap">
         {% if product.discount_percent > 0 %}
-        <span class="discount-badge">-{{ product.discount_percent }}%</span>
+        <span class="discount-badge">-{{ product.discount_percent }}% OFF</span>
         {% endif %}
 
-        {% if request.user.is_authenticated %}
-        <button type="button"
-            class="wishlist-float-btn js-wishlist-toggle {% if product.id in wishlist_ids %}active{% endif %}"
-            data-pid="{{ product.id }}"
-            aria-label="Toggle wishlist">
-            <i class="{% if product.id in wishlist_ids %}fas{% else %}far{% endif %} fa-heart"></i>
-        </button>
+        {% if product.in_stock and product.stock <= 5 %}
+        <span class="low-stock-pill">Only {{ product.stock }} left</span>
         {% endif %}
+
+        <div class="card-action-stack">
+            {% if request.user.is_authenticated %}
+            <button type="button"
+                class="wishlist-float-btn js-wishlist-toggle {% if product.id in wishlist_ids %}active{% endif %}"
+                data-pid="{{ product.id }}"
+                aria-label="Toggle wishlist"
+                title="Save to Wishlist">
+                <i class="{% if product.id in wishlist_ids %}fas{% else %}far{% endif %} fa-heart"></i>
+            </button>
+            {% endif %}
+            <a href="{% url 'product-detail' product.id %}" class="quick-view-float-btn" aria-label="Quick view" title="View Details">
+                <i class="far fa-eye"></i>
+            </a>
+        </div>
 
         <a href="{% url 'product-detail' product.id %}">
             <img src="{{ product.product_image.url }}" class="product-card-img" alt="{{ product.title }}" loading="lazy">

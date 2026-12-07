@@ -10,8 +10,6 @@ env/
 .venv/
 
 # Environment variables & secrets
-.env
-.env.*
 !.env.example
 
 # Django stuff
@@ -24,8 +22,9 @@ staticfiles/
 /static/staticfiles/
 
 # IDE
-.vscode/
 .idea/
 branch_structure.json
 temp_auto_push.bat
 temp_interactive_push.bat
+config.bat
+node_modules

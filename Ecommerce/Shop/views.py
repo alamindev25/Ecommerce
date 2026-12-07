@@ -17,13 +17,17 @@ from .models import CATEGORY_CHOICES, Cart, Coupon, Customer, OrderPlaced, Produ
 from .services import (
     StockError,
     add_product_to_cart,
+    add_product_to_session_cart,
     calculate_cart_summary,
     cancel_order_for_user,
     get_home_banners,
     get_home_catalog_sections,
+    get_session_cart_items,
     place_order_for_user,
     remove_cart_item,
+    remove_session_cart_item,
     update_cart_quantity,
+    update_session_cart_quantity,
 )
 from .utils import rate_limit
 
@@ -249,14 +253,13 @@ class ProductDetail(View):
         return redirect('product-detail', pk=product.pk)
 
 
-@login_required
 @rate_limit('cart_add', limit=60, window=60)
 def add_to_cart(request):
     product_id = request.POST.get('prod_id') or request.GET.get('prod_id')
     qty_raw = request.POST.get('quantity') or request.GET.get('quantity') or '1'
     buy_now = (request.POST.get('buy_now') or request.GET.get('buy_now')) == '1'
 
-    if not product_id:
+    if not product_id or not str(product_id).isdigit():
         return redirect('shop')
 
     try:
@@ -265,7 +268,10 @@ def add_to_cart(request):
         quantity = 1
 
     try:
-        add_product_to_cart(request.user, int(product_id), quantity=quantity)
+        if request.user.is_authenticated:
+            add_product_to_cart(request.user, int(product_id), quantity=quantity)
+        else:
+            add_product_to_session_cart(request.session, int(product_id), quantity=quantity)
         if not buy_now:
             messages.success(request, 'Product added to your cart.')
     except Product.DoesNotExist:
@@ -277,9 +283,12 @@ def add_to_cart(request):
     return redirect('checkout' if buy_now else 'showcart')
 
 
-@login_required
 def show_cart(request):
-    cart_items = list(Cart.objects.filter(user=request.user).select_related('product').order_by('-updated_at'))
+    if request.user.is_authenticated:
+        cart_items = list(Cart.objects.filter(user=request.user).select_related('product').order_by('-updated_at'))
+    else:
+        cart_items = get_session_cart_items(request.session)
+
     coupon = _get_session_coupon(request)
     summary = calculate_cart_summary(cart_items, coupon=coupon)
     if coupon and not summary['applied_coupon']:
@@ -295,14 +304,16 @@ def show_cart(request):
     )
 
 
-@login_required
 @require_POST
 @rate_limit('cart_mutate', limit=120, window=60)
 def plus_cart(request):
     prod_id = request.POST.get('prod_id')
     coupon = _get_session_coupon(request)
     try:
-        summary = update_cart_quantity(request.user, int(prod_id), delta=1, coupon=coupon)
+        if request.user.is_authenticated:
+            summary = update_cart_quantity(request.user, int(prod_id), delta=1, coupon=coupon)
+        else:
+            summary = update_session_cart_quantity(request.session, int(prod_id), delta=1, coupon=coupon)
         return JsonResponse(
             {
                 'quantity': summary['quantity'],
@@ -316,18 +327,20 @@ def plus_cart(request):
         )
     except StockError as exc:
         return JsonResponse({'error': str(exc)}, status=400)
-    except (Cart.DoesNotExist, TypeError, ValueError):
+    except (Cart.DoesNotExist, Product.DoesNotExist, TypeError, ValueError):
         return JsonResponse({'error': 'Cart item not found.'}, status=404)
 
 
-@login_required
 @require_POST
 @rate_limit('cart_mutate', limit=120, window=60)
 def minus_cart(request):
     prod_id = request.POST.get('prod_id')
     coupon = _get_session_coupon(request)
     try:
-        summary = update_cart_quantity(request.user, int(prod_id), delta=-1, coupon=coupon)
+        if request.user.is_authenticated:
+            summary = update_cart_quantity(request.user, int(prod_id), delta=-1, coupon=coupon)
+        else:
+            summary = update_session_cart_quantity(request.session, int(prod_id), delta=-1, coupon=coupon)
         return JsonResponse(
             {
                 'quantity': summary['quantity'],
@@ -339,18 +352,20 @@ def minus_cart(request):
                 'total_items': summary['total_items'],
             }
         )
-    except (Cart.DoesNotExist, TypeError, ValueError):
+    except (Cart.DoesNotExist, Product.DoesNotExist, TypeError, ValueError):
         return JsonResponse({'error': 'Cart item not found.'}, status=404)
 
 
-@login_required
 @require_POST
 @rate_limit('cart_mutate', limit=120, window=60)
 def remove_cart(request):
     prod_id = request.POST.get('prod_id')
     coupon = _get_session_coupon(request)
     try:
-        summary = remove_cart_item(request.user, int(prod_id), coupon=coupon)
+        if request.user.is_authenticated:
+            summary = remove_cart_item(request.user, int(prod_id), coupon=coupon)
+        else:
+            summary = remove_session_cart_item(request.session, int(prod_id), coupon=coupon)
         return JsonResponse(
             {
                 'amount': summary['amount'],
@@ -364,7 +379,6 @@ def remove_cart(request):
         return JsonResponse({'error': 'Invalid product ID.'}, status=400)
 
 
-@login_required
 @require_POST
 def apply_coupon(request):
     code = request.POST.get('coupon_code', '').strip()
@@ -373,7 +387,11 @@ def apply_coupon(request):
         messages.info(request, 'Coupon removed.')
         return redirect('showcart')
 
-    cart_items = list(Cart.objects.filter(user=request.user).select_related('product'))
+    if request.user.is_authenticated:
+        cart_items = list(Cart.objects.filter(user=request.user).select_related('product'))
+    else:
+        cart_items = get_session_cart_items(request.session)
+
     subtotal = sum(item.quantity * item.product.discounted_price for item in cart_items)
     coupon = Coupon.objects.filter(code__iexact=code).first()
 

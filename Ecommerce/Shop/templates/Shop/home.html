@@ -25,7 +25,7 @@
                         <span class="badge bg-warning text-dark mb-2 px-3 py-2 rounded-pill fw-bold">{{ banner.badge_text }}</span>
                         {% endif %}
                         {% if banner.title %}
-                        <h1 class="display-5 fw-bold mb-2">{{ banner.title }}</h1>
+                        <h1 class="display-5 fw-bold mb-2 font-editorial">{{ banner.title }}</h1>
                         {% endif %}
                         {% if banner.subtitle %}
                         <p class="lead mb-4 d-none d-md-block" style="max-width: 540px;">{{ banner.subtitle }}</p>
@@ -56,7 +56,7 @@
                 <div class="hero-overlay">
                     <div class="container text-white">
                         <span class="badge bg-warning text-dark mb-2 px-3 py-2 rounded-pill fw-bold">NEW SEASON 2026</span>
-                        <h1 class="display-5 fw-bold mb-2">Elevate Your Everyday Style</h1>
+                        <h1 class="display-5 fw-bold mb-2 font-editorial">Elevate Your Everyday Style</h1>
                         <p class="lead mb-4 d-none d-md-block" style="max-width: 540px;">
                             Explore curated Bridal Lehengas, Sarees, Borkhas, Gents Pants &amp; Kids Wear with fast nationwide delivery.
                         </p>
@@ -91,7 +91,7 @@
 
 {% block livesale %}
 <!-- Trust & Value Strip -->
-<section class="container my-4">
+<section class="container trust-strip-overlap mb-4 mt-3 mt-md-0">
     <div class="row g-3">
         <div class="col-6 col-md-3">
             <div class="trust-card d-flex align-items-center gap-3">
@@ -133,40 +133,48 @@
 </section>
 
 <!-- Quick Category Grid -->
-<section class="container my-4">
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <h4 class="fw-bold mb-0">Shop by Category</h4>
-        <a href="{% url 'shop' %}" class="text-success fw-semibold text-decoration-none small">View All <i class="fas fa-chevron-right ms-1"></i></a>
+<section class="container my-5">
+    <div class="d-flex justify-content-between align-items-end mb-3">
+        <div>
+            <span class="section-eyebrow">Curated Wardrobes</span>
+            <h3 class="section-title mb-0">Shop by Category</h3>
+        </div>
+        <a href="{% url 'shop' %}" class="btn btn-sm btn-outline-success rounded-pill px-3">View All <i class="fas fa-chevron-right ms-1"></i></a>
     </div>
     <div class="row g-3 row-cols-2 row-cols-md-5">
         <div class="col">
             <a href="{% url 'category' 'L' %}" class="category-pill-card">
                 <span class="icon-badge-gold mb-2"><i class="fas fa-crown"></i></span>
                 <div class="fw-bold small">Lehenga</div>
+                <small class="text-muted" style="font-size: 0.72rem;">Bridal &amp; Festive</small>
             </a>
         </div>
         <div class="col">
             <a href="{% url 'category' 'S' %}" class="category-pill-card">
                 <span class="icon-badge-gold mb-2"><i class="fas fa-gem"></i></span>
                 <div class="fw-bold small">Saree</div>
+                <small class="text-muted" style="font-size: 0.72rem;">Silk &amp; Jamdani</small>
             </a>
         </div>
         <div class="col">
             <a href="{% url 'category' 'BK' %}" class="category-pill-card">
                 <span class="icon-badge-gold mb-2"><i class="fas fa-star-and-crescent"></i></span>
                 <div class="fw-bold small">Borkha</div>
+                <small class="text-muted" style="font-size: 0.72rem;">Modest Elegance</small>
             </a>
         </div>
         <div class="col">
             <a href="{% url 'category' 'GP' %}" class="category-pill-card">
                 <span class="icon-badge-gold mb-2"><i class="fas fa-user-tie"></i></span>
                 <div class="fw-bold small">Gents Pant</div>
+                <small class="text-muted" style="font-size: 0.72rem;">Denim &amp; Chinos</small>
             </a>
         </div>
         <div class="col">
             <a href="{% url 'category' 'BF' %}" class="category-pill-card">
                 <span class="icon-badge-gold mb-2"><i class="fas fa-baby"></i></span>
                 <div class="fw-bold small">Baby Fashion</div>
+                <small class="text-muted" style="font-size: 0.72rem;">Soft &amp; Playful</small>
             </a>
         </div>
     </div>
@@ -175,8 +183,8 @@
 <!-- Promo Banner -->
 <section class="container my-4">
     <div class="promo-banner p-4 p-md-5 text-white text-center shadow-sm">
-        <span class="badge bg-warning text-dark rounded-pill px-3 py-2 mb-2 fw-bold">EXCLUSIVE OFFER</span>
-        <h2 class="fw-bold mb-2">Welcome to Ponnoala Fashion</h2>
+        <span class="badge bg-warning text-dark rounded-pill px-3 py-2 mb-2 fw-bold">EXCLUSIVE CAMPAIGN</span>
+        <h2 class="fw-bold mb-2 font-editorial">Welcome to Ponnoala Fashion</h2>
         <p class="mb-3 opacity-90">Free Shipping on orders over <strong class="text-warning">Tk. 5,000</strong> &amp; Exclusive Festive Deals on Bridal Wear</p>
         <a href="{% url 'shop' %}" class="btn btn-warning text-dark fw-bold px-4 rounded-pill shadow-sm">Explore Deals <i class="fas fa-arrow-right ms-1"></i></a>
     </div>
@@ -187,9 +195,12 @@
 <div class="container my-4 d-grid gap-5">
     <!-- Gents Pant -->
     <section>
-        <div class="d-flex justify-content-between align-items-center mb-3">
-            <h4 class="fw-bold mb-0">Gents Pant</h4>
-            <a href="{% url 'category' 'GP' %}" class="btn btn-sm btn-outline-success rounded-pill">See All</a>
+        <div class="d-flex justify-content-between align-items-end mb-3">
+            <div>
+                <span class="section-eyebrow">Menswear Edit</span>
+                <h3 class="section-title mb-0">Gents Pant</h3>
+            </div>
+            <a href="{% url 'category' 'GP' %}" class="btn btn-sm btn-outline-success rounded-pill px-3">See All <i class="fas fa-arrow-right ms-1"></i></a>
         </div>
         <div class="owl-carousel owl-theme" id="slider1">
             {% for product in gentspants %}
@@ -200,9 +211,12 @@
 
     <!-- Saree -->
     <section>
-        <div class="d-flex justify-content-between align-items-center mb-3">
-            <h4 class="fw-bold mb-0">Saree Collection</h4>
-            <a href="{% url 'category' 'S' %}" class="btn btn-sm btn-outline-success rounded-pill">See All</a>
+        <div class="d-flex justify-content-between align-items-end mb-3">
+            <div>
+                <span class="section-eyebrow">Heritage Weaves</span>
+                <h3 class="section-title mb-0">Saree Collection</h3>
+            </div>
+            <a href="{% url 'category' 'S' %}" class="btn btn-sm btn-outline-success rounded-pill px-3">See All <i class="fas fa-arrow-right ms-1"></i></a>
         </div>
         <div class="owl-carousel owl-theme" id="slider2">
             {% for product in sares %}
@@ -213,9 +227,12 @@
 
     <!-- Borkha -->
     <section>
-        <div class="d-flex justify-content-between align-items-center mb-3">
-            <h4 class="fw-bold mb-0">Modest Borkha</h4>
-            <a href="{% url 'category' 'BK' %}" class="btn btn-sm btn-outline-success rounded-pill">See All</a>
+        <div class="d-flex justify-content-between align-items-end mb-3">
+            <div>
+                <span class="section-eyebrow">Graceful &amp; Modern</span>
+                <h3 class="section-title mb-0">Modest Borkha</h3>
+            </div>
+            <a href="{% url 'category' 'BK' %}" class="btn btn-sm btn-outline-success rounded-pill px-3">See All <i class="fas fa-arrow-right ms-1"></i></a>
         </div>
         <div class="owl-carousel owl-theme" id="slider3">
             {% for product in borkhs %}
@@ -224,11 +241,14 @@
         </div>
     </section>
 
-    <!-- Lehenga (fixed context variable & unique slider4 id) -->
+    <!-- Lehenga -->
     <section>
-        <div class="d-flex justify-content-between align-items-center mb-3">
-            <h4 class="fw-bold mb-0">Bridal Lehenga</h4>
-            <a href="{% url 'category' 'L' %}" class="btn btn-sm btn-outline-success rounded-pill">See All</a>
+        <div class="d-flex justify-content-between align-items-end mb-3">
+            <div>
+                <span class="section-eyebrow">Bridal &amp; Reception</span>
+                <h3 class="section-title mb-0">Bridal Lehenga</h3>
+            </div>
+            <a href="{% url 'category' 'L' %}" class="btn btn-sm btn-outline-success rounded-pill px-3">See All <i class="fas fa-arrow-right ms-1"></i></a>
         </div>
         <div class="owl-carousel owl-theme" id="slider4">
             {% for product in lehengas %}
@@ -239,9 +259,12 @@
 
     <!-- Baby Fashion -->
     <section>
-        <div class="d-flex justify-content-between align-items-center mb-3">
-            <h4 class="fw-bold mb-0">Baby Fashion</h4>
-            <a href="{% url 'category' 'BF' %}" class="btn btn-sm btn-outline-success rounded-pill">See All</a>
+        <div class="d-flex justify-content-between align-items-end mb-3">
+            <div>
+                <span class="section-eyebrow">Little Trendsetters</span>
+                <h3 class="section-title mb-0">Baby Fashion</h3>
+            </div>
+            <a href="{% url 'category' 'BF' %}" class="btn btn-sm btn-outline-success rounded-pill px-3">See All <i class="fas fa-arrow-right ms-1"></i></a>
         </div>
         <div class="owl-carousel owl-theme" id="slider5">
             {% for product in babyfashions %}
@@ -252,11 +275,15 @@
 
     <!-- Payment Partners -->
     <section class="py-2">
+        <div class="text-center mb-3">
+            <span class="section-eyebrow">Verified Checkout</span>
+            <h5 class="section-title mb-0">Trusted Payment &amp; Delivery Partners</h5>
+        </div>
         <div class="row g-3 align-items-center">
-            <div class="col-6 col-sm-3"><div class="card border-0 shadow-sm p-2 text-center"><img src="{% static 'Shop/images/payavail/aq.jpg' %}" alt="Partner 1" class="img-fluid" style="max-height: 70px; object-fit: contain;"></div></div>
-            <div class="col-6 col-sm-3"><div class="card border-0 shadow-sm p-2 text-center"><img src="{% static 'Shop/images/payavail/cc.jpg' %}" alt="Partner 2" class="img-fluid" style="max-height: 70px; object-fit: contain;"></div></div>
-            <div class="col-6 col-sm-3"><div class="card border-0 shadow-sm p-2 text-center"><img src="{% static 'Shop/images/payavail/dj.jpg' %}" alt="Partner 3" class="img-fluid" style="max-height: 70px; object-fit: contain;"></div></div>
-            <div class="col-6 col-sm-3"><div class="card border-0 shadow-sm p-2 text-center"><img src="{% static 'Shop/images/payavail/st.jpg' %}" alt="Partner 4" class="img-fluid" style="max-height: 70px; object-fit: contain;"></div></div>
+            <div class="col-6 col-sm-3"><div class="partner-card"><img src="{% static 'Shop/images/payavail/aq.jpg' %}" alt="Partner 1" class="img-fluid"></div></div>
+            <div class="col-6 col-sm-3"><div class="partner-card"><img src="{% static 'Shop/images/payavail/cc.jpg' %}" alt="Partner 2" class="img-fluid"></div></div>
+            <div class="col-6 col-sm-3"><div class="partner-card"><img src="{% static 'Shop/images/payavail/dj.jpg' %}" alt="Partner 3" class="img-fluid"></div></div>
+            <div class="col-6 col-sm-3"><div class="partner-card"><img src="{% static 'Shop/images/payavail/st.jpg' %}" alt="Partner 4" class="img-fluid"></div></div>
         </div>
     </section>
 </div>

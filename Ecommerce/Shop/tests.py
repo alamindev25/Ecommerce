@@ -107,10 +107,31 @@ class EcommercePlatformTests(TestCase):
         self.assertEqual(resp.status_code, 404)
 
     def test_protected_routes_require_login(self):
-        for route in ['profile', 'address', 'showcart', 'checkout', 'orders', 'wishlist']:
+        for route in ['profile', 'address', 'checkout', 'orders', 'wishlist']:
             resp = self.client.get(reverse(route))
             self.assertEqual(resp.status_code, 302)
             self.assertIn('/accounts/login/', resp['Location'])
+
+    def test_guest_cart_add_update_and_merge_on_login(self):
+        # Guest adds item to cart without logging in
+        resp = self.client.post(reverse('add-to-cart'), {'prod_id': self.lehenga.id, 'quantity': 1})
+        self.assertRedirects(resp, reverse('showcart'))
+
+        cart_page = self.client.get(reverse('showcart'))
+        self.assertEqual(cart_page.status_code, 200)
+        self.assertContains(cart_page, self.lehenga.title)
+
+        # Guest increments quantity via AJAX POST
+        plus_resp = self.client.post(reverse('pluscart'), {'prod_id': self.lehenga.id})
+        self.assertEqual(plus_resp.status_code, 200)
+        self.assertEqual(plus_resp.json()['quantity'], 2)
+
+        # Logging in automatically merges guest session cart into DB Cart
+        logged_in = self.client.login(username='alice', password='StrongPass123!')
+        self.assertTrue(logged_in)
+        db_cart = Cart.objects.get(user=self.user, product=self.lehenga)
+        self.assertEqual(db_cart.quantity, 2)
+        self.assertNotIn('cart', self.client.session)
 
     def test_cart_add_plus_minus_remove_and_coupon(self):
         Coupon.objects.create(code='SAVE10', discount_percent=10, min_amount=1000, active=True)

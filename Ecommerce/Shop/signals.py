@@ -1,3 +1,4 @@
+from django.contrib.auth.signals import user_logged_in
 from django.core.cache import cache
 from django.db.backends.signals import connection_created
 from django.db.models.signals import post_delete, post_save
@@ -36,3 +37,11 @@ def on_product_or_review_change(sender, **kwargs):
 @receiver(post_delete, sender=Banner)
 def on_banner_change(sender, **kwargs):
     cache.delete('home_banners')
+
+
+@receiver(user_logged_in)
+def on_user_login_merge_cart(sender, request, user, **kwargs):
+    from .services import merge_session_cart_to_user
+
+    if request and hasattr(request, 'session'):
+        merge_session_cart_to_user(user, request.session)
